@@ -478,6 +478,28 @@ a { color: inherit; text-decoration: none; }
 .auth-switch a:hover { text-decoration: underline; }
 
 /* ------------------------------------------------------------------ */
+/* Legal pages                                                         */
+/* ------------------------------------------------------------------ */
+
+.legal-section { padding: 4rem 2rem; }
+
+.legal-inner {
+    max-width: 720px;
+    margin: 0 auto;
+}
+
+.legal-inner h1,
+.legal-inner h2 {
+    font-family: var(--font-display);
+    font-weight: 400;
+}
+
+.legal-inner h1 { font-size: 2.5rem; line-height: 1.2; }
+.legal-inner h2 { font-size: 1.35rem; margin: 2rem 0 0.5rem; }
+.legal-inner p { color: var(--ink-muted); line-height: 1.7; }
+.legal-updated { font-size: 0.85rem; margin-top: 0.5rem; }
+
+/* ------------------------------------------------------------------ */
 /* Footer                                                              */
 /* ------------------------------------------------------------------ */
 
