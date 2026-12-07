@@ -20,7 +20,7 @@
     </p>
     <div class="lp-actions">
         <a href="{{ url_for('register') }}" class="lp-btn">Create free account</a>
-        <a href="#" class="lp-btn">See how it works</a>
+        <button type="button" class="lp-btn" id="how-open">See how it works</button>
     </div>
 
     <div class="lp-preview">
@@ -59,6 +59,19 @@
     </div>
 </section>
 
+<!-- Replace the video ID in data-src with the real one -->
+<dialog class="lp-modal" id="how-modal" aria-label="How Spendly works">
+    <div class="lp-modal-body">
+        <button type="button" class="lp-modal-close" id="how-close" aria-label="Close video">&times;</button>
+        <iframe id="how-video"
+                data-src="https://www.youtube.com/embed/aqz-KE-bpKQ?autoplay=1"
+                title="How Spendly works"
+                allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+                referrerpolicy="strict-origin-when-cross-origin"
+                allowfullscreen></iframe>
+    </div>
+</dialog>
+
 <section class="features">
     <div class="features-inner">
         <div class="feature-card">
@@ -87,4 +100,26 @@
     </div>
 </section>
 
+{% endblock %}
+
+{% block scripts %}
+<script>
+    const modal = document.getElementById("how-modal");
+    const video = document.getElementById("how-video");
+
+    document.getElementById("how-open").addEventListener("click", () => {
+        video.src = video.dataset.src;
+        modal.showModal();
+    });
+
+    document.getElementById("how-close").addEventListener("click", () => modal.close());
+
+    // A click on the backdrop targets the dialog element itself
+    modal.addEventListener("click", (event) => {
+        if (event.target === modal) modal.close();
+    });
+
+    // Fires for the close button, outside clicks and the Esc key
+    modal.addEventListener("close", () => video.removeAttribute("src"));
+</script>
 {% endblock %}

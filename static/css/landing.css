@@ -65,6 +65,12 @@
     font-weight: 600;
 }
 
+button.lp-btn {
+    border: none;
+    font-family: var(--font-body);
+    cursor: pointer;
+}
+
 .lp-btn:hover { background: var(--accent); }
 
 .lp-preview {
@@ -162,4 +168,43 @@
 
 @media (max-width: 600px) {
     .lp-stats { grid-template-columns: 1fr; }
+}
+
+/* "How it works" video modal */
+
+.lp-modal {
+    margin: auto;
+    padding: 0;
+    border: none;
+    background: transparent;
+    width: min(900px, 92vw, 140vh);
+    overflow: visible;
+}
+
+.lp-modal::backdrop { background: rgba(0, 0, 0, 0.75); }
+
+.lp-modal-body { position: relative; }
+
+.lp-modal iframe {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border: 0;
+    border-radius: var(--radius-md);
+    background: #000;
+}
+
+.lp-modal-close {
+    position: absolute;
+    right: 0;
+    bottom: calc(100% + 0.5rem);
+    width: 36px;
+    height: 36px;
+    border: none;
+    border-radius: 50%;
+    background: #fff;
+    color: #111;
+    font-size: 1.5rem;
+    line-height: 1;
+    cursor: pointer;
 }
