@@ -2,64 +2,75 @@
 
 {% block title %}Spendly — Track Every Rupee{% endblock %}
 
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/landing.css') }}">
+{% endblock %}
+
 {% block content %}
 
-<section class="hero">
-    <div class="hero-inner">
-        <div class="hero-badge">Personal Finance Tracker</div>
-        <h1 class="hero-title">
-            Know where your<br>
-            <em>money goes</em>
-        </h1>
-        <p class="hero-subtitle">
-            Log expenses, understand your spending patterns,
-            and take control of your financial life —
-            one transaction at a time.
-        </p>
-        <div class="hero-actions">
-            <a href="{{ url_for('register') }}" class="btn-primary">Start tracking free</a>
-            <a href="{{ url_for('login') }}" class="btn-ghost">Sign in</a>
-        </div>
+<section class="lp-hero">
+    <div class="lp-badge">Free to use · No credit card needed</div>
+    <h1 class="lp-title">
+        Track every rupee.
+        <span>Know where it goes.</span>
+    </h1>
+    <p class="lp-subtitle">
+        Spendly helps you log expenses, spot patterns, and stay
+        on budget — without the spreadsheet headache.
+    </p>
+    <div class="lp-actions">
+        <a href="{{ url_for('register') }}" class="lp-btn">Create free account</a>
+        <button type="button" class="lp-btn" id="how-open">See how it works</button>
     </div>
-    <div class="hero-visual">
-        <div class="mock-card">
-            <div class="mock-card-header">
-                <span class="mock-label">March 2026</span>
-                <span class="mock-total">₹12,450</span>
+
+    <div class="lp-preview">
+        <div class="lp-dots" aria-hidden="true"><i></i><i></i><i></i></div>
+        <div class="lp-stats">
+            <div class="lp-stat">
+                <span class="lp-stat-label">This month</span>
+                <span class="lp-stat-value">₹18,240</span>
+                <span class="lp-stat-note lp-up">+12% vs last</span>
             </div>
-            <div class="mock-bars">
-                <div class="mock-bar-row">
-                    <span class="mock-cat">Bills</span>
-                    <div class="mock-bar-track">
-                        <div class="mock-bar" style="width: 72%"></div>
-                    </div>
-                    <span class="mock-amt">₹4,500</span>
-                </div>
-                <div class="mock-bar-row">
-                    <span class="mock-cat">Food</span>
-                    <div class="mock-bar-track">
-                        <div class="mock-bar mock-bar-2" style="width: 52%"></div>
-                    </div>
-                    <span class="mock-amt">₹3,200</span>
-                </div>
-                <div class="mock-bar-row">
-                    <span class="mock-cat">Health</span>
-                    <div class="mock-bar-track">
-                        <div class="mock-bar mock-bar-3" style="width: 33%"></div>
-                    </div>
-                    <span class="mock-amt">₹2,050</span>
-                </div>
-                <div class="mock-bar-row">
-                    <span class="mock-cat">Transport</span>
-                    <div class="mock-bar-track">
-                        <div class="mock-bar mock-bar-4" style="width: 28%"></div>
-                    </div>
-                    <span class="mock-amt">₹1,800</span>
-                </div>
+            <div class="lp-stat">
+                <span class="lp-stat-label">Budget left</span>
+                <span class="lp-stat-value">₹6,760</span>
+                <span class="lp-stat-note lp-good">43% remaining</span>
+            </div>
+            <div class="lp-stat">
+                <span class="lp-stat-label">Transactions</span>
+                <span class="lp-stat-value">34</span>
+                <span class="lp-stat-note lp-muted">this month</span>
+            </div>
+        </div>
+        <div class="lp-bars">
+            <div class="lp-bar-row">
+                <span>Food</span>
+                <div class="lp-track"><div class="lp-fill lp-fill-food"></div></div>
+            </div>
+            <div class="lp-bar-row">
+                <span>Travel</span>
+                <div class="lp-track"><div class="lp-fill lp-fill-travel"></div></div>
+            </div>
+            <div class="lp-bar-row">
+                <span>Bills</span>
+                <div class="lp-track"><div class="lp-fill lp-fill-bills"></div></div>
             </div>
         </div>
     </div>
 </section>
+
+<!-- Replace the video ID in data-src with the real one -->
+<dialog class="lp-modal" id="how-modal" aria-label="How Spendly works">
+    <div class="lp-modal-body">
+        <button type="button" class="lp-modal-close" id="how-close" aria-label="Close video">&times;</button>
+        <iframe id="how-video"
+                data-src="https://www.youtube.com/embed/aqz-KE-bpKQ?autoplay=1"
+                title="How Spendly works"
+                allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+                referrerpolicy="strict-origin-when-cross-origin"
+                allowfullscreen></iframe>
+    </div>
+</dialog>
 
 <section class="features">
     <div class="features-inner">
@@ -89,4 +100,26 @@
     </div>
 </section>
 
+{% endblock %}
+
+{% block scripts %}
+<script>
+    const modal = document.getElementById("how-modal");
+    const video = document.getElementById("how-video");
+
+    document.getElementById("how-open").addEventListener("click", () => {
+        video.src = video.dataset.src;
+        modal.showModal();
+    });
+
+    document.getElementById("how-close").addEventListener("click", () => modal.close());
+
+    // A click on the backdrop targets the dialog element itself
+    modal.addEventListener("click", (event) => {
+        if (event.target === modal) modal.close();
+    });
+
+    // Fires for the close button, outside clicks and the Esc key
+    modal.addEventListener("close", () => video.removeAttribute("src"));
+</script>
 {% endblock %}
