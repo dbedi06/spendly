@@ -73,6 +73,7 @@ No new dependencies. `flask.session` and `werkzeug.security.check_password_hash`
 - On success, use `redirect(url_for('profile'))`. This is the Post/Redirect/Get pattern.
 - `logout()` calls `session.clear()`, flashes a `success` message and redirects to `url_for('landing')`. It must never return a raw string.
 - Store only the id and name in the session. Never store the password hash or the full user row.
+- `/login` and `/register` are for signed-out visitors only. If `session["user_id"]` is set, both `GET` and `POST` redirect to `url_for('profile')` without processing the form.
 
 ## Definition of done
 
@@ -87,6 +88,7 @@ No new dependencies. `flask.session` and `werkzeug.security.check_password_hash`
 - [ ] The password field is always empty after a failed submit
 - [ ] A user who registers through `/register` can then sign in with the same details
 - [ ] Clicking "Sign out" redirects to `/`, shows "You have been signed out.", and the navbar shows "Sign in" / "Get started" again
+- [ ] While signed in, visiting or posting to `/login` or `/register` redirects to `/profile`, and no account is created
 - [ ] Visiting `/logout` when not signed in still redirects to `/` without an error
 - [ ] The session holds only `user_id` and `user_name` after login (checked in tests with `client.session_transaction()`)
 - [ ] The login form `action` and the "Sign out" link are built with `url_for()`. A search of the templates finds no hardcoded internal URLs.
