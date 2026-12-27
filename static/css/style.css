@@ -19,6 +19,14 @@
     --border: #e4e1da;
     --border-soft: #eeebe4;
 
+    --cat-food: #c17f24;
+    --cat-transport: #5b7fa6;
+    --cat-bills: #1a472a;
+    --cat-health: #c0392b;
+    --cat-entertainment: #8b5e83;
+    --cat-shopping: #2a8c82;
+    --cat-other: #6b6b6b;
+
     --font-display: 'DM Serif Display', Georgia, serif;
     --font-body: 'DM Sans', system-ui, sans-serif;
 
