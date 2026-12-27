@@ -2,6 +2,7 @@ import re
 from pathlib import Path
 
 import pytest
+from flask import render_template
 
 import database.db as db
 
@@ -19,6 +20,21 @@ def profile_html(client):
     resp = client.get("/profile")
     assert resp.status_code == 200
     return resp.get_data(as_text=True)
+
+
+def render_profile(app, **overrides):
+    """Render the template directly, for data the hardcoded route never sends."""
+    context = {
+        "user": {
+            "name": "Alice", "initials": "A", "email": "alice@example.com",
+            "member_since": "December 2026",
+        },
+        "stats": {"total_spent": 0, "transaction_count": 0, "top_category": None},
+        "transactions": [],
+        "categories": [],
+    }
+    with app.test_request_context():
+        return render_template("profile.html", **(context | overrides))
 
 
 def test_signed_out_redirects_to_login(client):
@@ -63,6 +79,25 @@ def test_category_names(profile_html):
     assert names == [
         "Bills", "Shopping", "Food", "Transport", "Health", "Entertainment", "Other",
     ]
+
+
+def test_empty_states(app):
+    html = render_profile(app)
+    assert "No transactions yet. Your expenses will appear here." in html
+    assert "No spending to break down yet." in html
+    assert '<dd class="profile-stat-value">—</dd>' in html
+    assert "<table" not in html
+    assert "<progress" not in html
+    assert "None" not in html
+
+
+def test_missing_description(app):
+    transaction = {
+        "date": "2026-12-25", "description": None, "category": "Food", "amount": 5.0,
+    }
+    html = render_profile(app, transactions=[transaction])
+    assert "<td>—</td>" in html
+    assert "<td>None</td>" not in html
 
 
 def test_page_stylesheet_is_linked(profile_html):
