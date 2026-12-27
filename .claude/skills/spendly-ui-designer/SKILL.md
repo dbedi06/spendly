@@ -1,6 +1,7 @@
 ---
 name: spendly-ui-designer
 description: Design and build modern, production-ready UI for the Spendly expense tracker (Flask, Jinja2, plain CSS), matching its existing look. Use this whenever the user wants to design, create, build, redesign, restyle, polish or improve any Spendly page or component, such as "design the expenses page", "create UI for adding an expense", "build a component for category filters" or "improve the dashboard". Also use it when they say a Spendly screen looks dated, cluttered or broken on phones, even if they never say "UI" or "design". Not for backend-only work such as routes, queries or tests.
+disable-model-invocation: true
 ---
 
 # Spendly UI Designer
@@ -46,15 +47,15 @@ Designing a page doesn't mean building its backend. CLAUDE.md protects stub rout
 
 **Visual rules**
 
-| Aspect | Rule |
-|---|---|
-| Colour | Only `var(--…)`. Add a variable to `:root` if one is truly missing. Mostly neutrals, with `--accent` for emphasis and `--danger` only for errors and destructive actions. |
-| Spacing | 8px grid: multiples of `0.5rem`, with `0.25rem` for tight gaps such as icon to text |
-| Cards | `--paper-card`, 1px `--border`, `--radius-md`, `1.5rem` padding |
-| Shadows | Resting cards rely on their border. Use a soft shadow for things that lift or float (hover, menus, dialogs), defined once as a variable. |
-| Type | `--font-display` for page titles, section headings and headline figures; `--font-body` for the rest |
-| Money | `₹1,234.50`, right-aligned in tables, with `font-variant-numeric: tabular-nums` |
-| Categories | The `--cat-*` variables. Always show the name too, so colour is never the only signal. |
+| Aspect     | Rule                                                                                                                                                                      |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Colour     | Only `var(--…)`. Add a variable to `:root` if one is truly missing. Mostly neutrals, with `--accent` for emphasis and `--danger` only for errors and destructive actions. |
+| Spacing    | 8px grid: multiples of `0.5rem`, with `0.25rem` for tight gaps such as icon to text                                                                                       |
+| Cards      | `--paper-card`, 1px `--border`, `--radius-md`, `1.5rem` padding                                                                                                           |
+| Shadows    | Resting cards rely on their border. Use a soft shadow for things that lift or float (hover, menus, dialogs), defined once as a variable.                                  |
+| Type       | `--font-display` for page titles, section headings and headline figures; `--font-body` for the rest                                                                       |
+| Money      | `₹1,234.50`, right-aligned in tables, with `font-variant-numeric: tabular-nums`                                                                                           |
+| Categories | The `--cat-*` variables. Always show the name too, so colour is never the only signal.                                                                                    |
 
 Remove anything that doesn't help the user read or act. Gradients, decorative illustrations, a row of near-identical cards and an icon on every heading make a page look generic.
 
