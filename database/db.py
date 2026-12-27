@@ -98,6 +98,18 @@ def get_user_by_email(email):
         conn.close()
 
 
+def get_user_by_id(user_id):
+    """Return the user row for this id without the password hash, or None."""
+    conn = get_db()
+    try:
+        return conn.execute(
+            "SELECT id, name, email, created_at FROM users WHERE id = ?",
+            (user_id,),
+        ).fetchone()
+    finally:
+        conn.close()
+
+
 def authenticate_user(email, password):
     """Return the user row if email and password match, otherwise None."""
     user = get_user_by_email(email)
@@ -119,5 +131,58 @@ def create_user(name, email, password):
         )
         conn.commit()
         return cursor.lastrowid
+    finally:
+        conn.close()
+
+
+def get_recent_expenses(user_id, limit=10):
+    """Return the user's most recent expense rows, newest first."""
+    conn = get_db()
+    try:
+        return conn.execute(
+            "SELECT id, date, description, category, amount "
+            "FROM expenses WHERE user_id = ? "
+            "ORDER BY date DESC, id DESC LIMIT ?",
+            (user_id, limit),
+        ).fetchall()
+    finally:
+        conn.close()
+
+
+def get_expense_stats(user_id):
+    """Return total spent, transaction count and top category for a user."""
+    conn = get_db()
+    try:
+        totals = conn.execute(
+            "SELECT COALESCE(ROUND(SUM(amount), 2), 0) AS total_spent, "
+            "COUNT(*) AS transaction_count "
+            "FROM expenses WHERE user_id = ?",
+            (user_id,),
+        ).fetchone()
+        top = conn.execute(
+            "SELECT category FROM expenses WHERE user_id = ? "
+            "GROUP BY category "
+            "ORDER BY ROUND(SUM(amount), 2) DESC, category LIMIT 1",
+            (user_id,),
+        ).fetchone()
+        return {
+            "total_spent": totals["total_spent"],
+            "transaction_count": totals["transaction_count"],
+            "top_category": top["category"] if top else None,
+        }
+    finally:
+        conn.close()
+
+
+def get_category_totals(user_id):
+    """Return the user's spending per category, highest total first."""
+    conn = get_db()
+    try:
+        return conn.execute(
+            "SELECT category AS name, ROUND(SUM(amount), 2) AS total "
+            "FROM expenses WHERE user_id = ? "
+            "GROUP BY category ORDER BY total DESC, category",
+            (user_id,),
+        ).fetchall()
     finally:
         conn.close()
