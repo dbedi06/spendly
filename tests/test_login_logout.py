@@ -82,7 +82,7 @@ def test_navbar_reflects_login_state(client, user):
     assert b"Sign out" not in resp.data
 
     login(client)
-    resp = client.get("/")
+    resp = client.get("/profile")
     assert b'class="nav-user">Alice<' in resp.data
     assert b'href="/logout"' in resp.data
     assert b"Get started" not in resp.data
@@ -130,6 +130,13 @@ def test_signed_in_user_redirected_from_auth_pages(client, user, method, path):
     assert db.get_user_by_email("eve@example.com") is None
     with client.session_transaction() as sess:
         assert sess["user_id"] == user["id"]
+
+
+def test_signed_in_user_redirected_from_landing(client, user):
+    login(client)
+    resp = client.get("/")
+    assert resp.status_code == 302
+    assert resp.headers["Location"].endswith("/profile")
 
 
 def test_flash_rendered_once(client):

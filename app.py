@@ -27,6 +27,9 @@ with app.app_context():
 
 @app.route("/")
 def landing():
+    if session.get("user_id"):
+        return redirect(url_for("profile"))
+
     return render_template("landing.html")
 
 
@@ -109,6 +112,59 @@ def privacy():
     return render_template("privacy.html")
 
 
+@app.route("/profile")
+def profile():
+    if not session.get("user_id"):
+        return redirect(url_for("login"))
+
+    # Hardcoded until Step 5 connects the page to the database.
+    user = {
+        "name": "Demo User",
+        "initials": "DU",
+        "email": "demo@spendly.com",
+        "member_since": "December 2026",
+    }
+    stats = {
+        "total_spent": 386.44,
+        "transaction_count": 8,
+        "top_category": "Bills",
+    }
+    transactions = [
+        {"date": "2026-12-25", "description": "Weekly groceries",
+         "category": "Food", "amount": 64.30},
+        {"date": "2026-12-20", "description": "Gift wrap",
+         "category": "Other", "amount": 8.75},
+        {"date": "2026-12-16", "description": "New shoes",
+         "category": "Shopping", "amount": 89.90},
+        {"date": "2026-12-12", "description": "Movie tickets",
+         "category": "Entertainment", "amount": 15.99},
+        {"date": "2026-12-08", "description": "Pharmacy",
+         "category": "Health", "amount": 30.00},
+        {"date": "2026-12-05", "description": "Electricity bill",
+         "category": "Bills", "amount": 120.00},
+        {"date": "2026-12-03", "description": "Monthly metro top-up",
+         "category": "Transport", "amount": 45.00},
+        {"date": "2026-12-01", "description": "Lunch at cafe",
+         "category": "Food", "amount": 12.50},
+    ]
+    categories = [
+        {"name": "Bills", "total": 120.00},
+        {"name": "Shopping", "total": 89.90},
+        {"name": "Food", "total": 76.80},
+        {"name": "Transport", "total": 45.00},
+        {"name": "Health", "total": 30.00},
+        {"name": "Entertainment", "total": 15.99},
+        {"name": "Other", "total": 8.75},
+    ]
+    return render_template(
+        "profile.html",
+        user=user,
+        stats=stats,
+        transactions=transactions,
+        categories=categories,
+    )
+
+
 # ------------------------------------------------------------------ #
 # Placeholder routes — students will implement these                  #
 # ------------------------------------------------------------------ #
@@ -118,11 +174,6 @@ def logout():
     session.clear()
     flash("You have been signed out.", "success")
     return redirect(url_for("landing"))
-
-
-@app.route("/profile")
-def profile():
-    return "Profile page — coming in Step 4"
 
 
 @app.route("/expenses/add")

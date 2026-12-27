@@ -1,0 +1,259 @@
+/* ------------------------------------------------------------------ */
+/* Profile page                                                        */
+/* ------------------------------------------------------------------ */
+
+.profile-section {
+    max-width: var(--max-width);
+    margin: 0 auto;
+    padding: 3rem 2rem;
+    display: grid;
+    /* minmax(0, ...) lets the table scroll instead of widening the page */
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
+}
+
+.profile-card {
+    min-width: 0;
+    background: var(--paper-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 1.5rem;
+}
+
+.profile-heading {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: 1.35rem;
+    margin-bottom: 1rem;
+}
+
+/* Shown in place of a section's content when there is no data */
+.profile-empty { color: var(--ink-muted); }
+
+/* User card */
+
+.profile-user {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+}
+
+.profile-avatar {
+    flex-shrink: 0;
+    width: 72px;
+    height: 72px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: var(--accent-light);
+    color: var(--accent);
+    font-family: var(--font-display);
+    font-size: 1.6rem;
+}
+
+.profile-identity {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.profile-name {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: 1.9rem;
+    line-height: 1.2;
+}
+
+.profile-email { color: var(--ink-soft); }
+
+.profile-since {
+    font-size: 0.85rem;
+    color: var(--ink-muted);
+}
+
+/* Summary stats */
+
+.profile-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.5rem;
+}
+
+.profile-stat-label {
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: var(--ink-muted);
+}
+
+.profile-stat-value {
+    font-family: var(--font-display);
+    font-size: 1.9rem;
+    line-height: 1.3;
+}
+
+/* Transactions and breakdown */
+
+.profile-columns {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    gap: 1.5rem;
+    align-items: start;
+}
+
+.profile-table-wrap {
+    position: relative;
+    overflow-x: auto;
+}
+
+.profile-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+}
+
+.profile-table th,
+.profile-table td {
+    padding: 0.5rem 1rem 0.5rem 0;
+    text-align: left;
+    border-bottom: 1px solid var(--border-soft);
+}
+
+.profile-table th {
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--ink-muted);
+}
+
+.profile-table tbody tr:last-child td { border-bottom: none; }
+
+.profile-table .profile-amount {
+    padding-right: 0;
+    text-align: right;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+.profile-date {
+    color: var(--ink-muted);
+    white-space: nowrap;
+}
+
+/* Category colours: each modifier sets --category-color */
+
+.category-badge--food, .category-bar--food { --category-color: var(--cat-food); }
+.category-badge--transport, .category-bar--transport { --category-color: var(--cat-transport); }
+.category-badge--bills, .category-bar--bills { --category-color: var(--cat-bills); }
+.category-badge--health, .category-bar--health { --category-color: var(--cat-health); }
+.category-badge--entertainment, .category-bar--entertainment { --category-color: var(--cat-entertainment); }
+.category-badge--shopping, .category-bar--shopping { --category-color: var(--cat-shopping); }
+.category-badge--other, .category-bar--other { --category-color: var(--cat-other); }
+
+.category-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.25rem 0.5rem;
+    border-radius: 999px;
+    background: var(--paper-warm);
+    color: var(--ink-soft);
+    font-size: 0.8rem;
+    font-weight: 500;
+}
+
+.category-badge::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--category-color, var(--cat-other));
+}
+
+.category-list {
+    list-style: none;
+    display: grid;
+    gap: 1rem;
+}
+
+.category-row {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0.25rem 1rem;
+    font-size: 0.9rem;
+}
+
+.category-name { font-weight: 500; }
+
+.category-total {
+    color: var(--ink-muted);
+    font-variant-numeric: tabular-nums;
+}
+
+.category-bar {
+    grid-column: 1 / -1;
+    appearance: none;
+    -webkit-appearance: none;
+    width: 100%;
+    height: 6px;
+    border: none;
+    border-radius: 999px;
+    background: var(--border-soft);
+    overflow: hidden;
+}
+
+/* Vendor selectors must stay separate: one unknown selector drops the rule */
+.category-bar::-webkit-progress-bar { background: var(--border-soft); }
+
+.category-bar::-webkit-progress-value {
+    background: var(--category-color, var(--cat-other));
+    border-radius: 999px;
+}
+
+.category-bar::-moz-progress-bar {
+    background: var(--category-color, var(--cat-other));
+    border-radius: 999px;
+}
+
+/* Responsive */
+
+@media (max-width: 900px) {
+    .profile-columns { grid-template-columns: minmax(0, 1fr); }
+    .profile-stats { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+}
+
+@media (max-width: 600px) {
+    .profile-section { padding: 2rem 1rem; }
+    .profile-user { gap: 1rem; }
+
+    /* Two lines per transaction: description + amount, then date + category */
+    .profile-table thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+    }
+
+    .profile-table,
+    .profile-table tbody { display: block; }
+
+    .profile-table tr {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 0.25rem 1rem;
+        align-items: center;
+        padding: 0.5rem 0;
+        border-bottom: 1px solid var(--border-soft);
+    }
+
+    .profile-table tbody tr:last-child { border-bottom: none; }
+
+    .profile-table td {
+        padding: 0;
+        border-bottom: none;
+    }
+
+    .profile-table td:nth-child(1) { grid-area: 2 / 1; }
+    .profile-table td:nth-child(2) { grid-area: 1 / 1; overflow-wrap: anywhere; }
+    .profile-table td:nth-child(3) { grid-area: 2 / 2; justify-self: end; }
+    .profile-table td:nth-child(4) { grid-area: 1 / 2; }
+}
