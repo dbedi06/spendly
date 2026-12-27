@@ -96,7 +96,7 @@ pytest -s
 
 | Route                       | Status                                |
 | --------------------------- | ------------------------------------- |
-| `GET /`                     | Implemented — renders `landing.html`  |
+| `GET /`                     | Implemented — renders `landing.html`; signed-in users go to `/profile` |
 | `GET/POST /register`        | Implemented — Step 2 (registration)   |
 | `GET /login`                | Implemented — renders `login.html`    |
 | `GET /logout`               | Implemented — Step 3                  |
