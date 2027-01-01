@@ -100,7 +100,7 @@ pytest -s
 | `GET/POST /register`        | Implemented — Step 2 (registration)   |
 | `GET /login`                | Implemented — renders `login.html`    |
 | `GET /logout`               | Implemented — Step 3                  |
-| `GET /profile`              | Implemented — Step 5 (database data)  |
+| `GET /profile`              | Implemented — Step 5 (database data), Step 6 (`from` / `to` date filter) |
 | `GET /expenses/add`         | Stub — Step 7                         |
 | `GET /expenses/<id>/edit`   | Stub — Step 8                         |
 | `GET /expenses/<id>/delete` | Stub — Step 9                         |

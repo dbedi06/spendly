@@ -135,35 +135,50 @@ def create_user(name, email, password):
         conn.close()
 
 
-def get_recent_expenses(user_id, limit=10):
-    """Return the user's most recent expense rows, newest first."""
+# Optional inclusive date bounds. Pass date_range_params() after the user id.
+DATE_RANGE_SQL = "AND (? IS NULL OR date >= ?) AND (? IS NULL OR date <= ?) "
+
+
+def date_range_params(date_from, date_to):
+    """Return the parameters for DATE_RANGE_SQL, in order."""
+    return (date_from, date_from, date_to, date_to)
+
+
+def get_recent_expenses(user_id, limit=10, date_from=None, date_to=None):
+    """Return the user's most recent expense rows, newest first.
+
+    date_from and date_to are inclusive YYYY-MM-DD dates; None means no limit.
+    """
     conn = get_db()
     try:
         return conn.execute(
             "SELECT id, date, description, category, amount "
-            "FROM expenses WHERE user_id = ? "
-            "ORDER BY date DESC, id DESC LIMIT ?",
-            (user_id, limit),
+            "FROM expenses WHERE user_id = ? " + DATE_RANGE_SQL
+            + "ORDER BY date DESC, id DESC LIMIT ?",
+            (user_id, *date_range_params(date_from, date_to), limit),
         ).fetchall()
     finally:
         conn.close()
 
 
-def get_expense_stats(user_id):
-    """Return total spent, transaction count and top category for a user."""
+def get_expense_stats(user_id, date_from=None, date_to=None):
+    """Return total spent, transaction count and top category for a user.
+
+    date_from and date_to are inclusive YYYY-MM-DD dates; None means no limit.
+    """
     conn = get_db()
     try:
         totals = conn.execute(
             "SELECT COALESCE(ROUND(SUM(amount), 2), 0) AS total_spent, "
             "COUNT(*) AS transaction_count "
-            "FROM expenses WHERE user_id = ?",
-            (user_id,),
+            "FROM expenses WHERE user_id = ? " + DATE_RANGE_SQL,
+            (user_id, *date_range_params(date_from, date_to)),
         ).fetchone()
         top = conn.execute(
-            "SELECT category FROM expenses WHERE user_id = ? "
-            "GROUP BY category "
+            "SELECT category FROM expenses WHERE user_id = ? " + DATE_RANGE_SQL
+            + "GROUP BY category "
             "ORDER BY ROUND(SUM(amount), 2) DESC, category LIMIT 1",
-            (user_id,),
+            (user_id, *date_range_params(date_from, date_to)),
         ).fetchone()
         return {
             "total_spent": totals["total_spent"],
@@ -174,15 +189,18 @@ def get_expense_stats(user_id):
         conn.close()
 
 
-def get_category_totals(user_id):
-    """Return the user's spending per category, highest total first."""
+def get_category_totals(user_id, date_from=None, date_to=None):
+    """Return the user's spending per category, highest total first.
+
+    date_from and date_to are inclusive YYYY-MM-DD dates; None means no limit.
+    """
     conn = get_db()
     try:
         return conn.execute(
             "SELECT category AS name, ROUND(SUM(amount), 2) AS total "
-            "FROM expenses WHERE user_id = ? "
-            "GROUP BY category ORDER BY total DESC, category",
-            (user_id,),
+            "FROM expenses WHERE user_id = ? " + DATE_RANGE_SQL
+            + "GROUP BY category ORDER BY total DESC, category",
+            (user_id, *date_range_params(date_from, date_to)),
         ).fetchall()
     finally:
         conn.close()

@@ -93,6 +93,10 @@ def render_profile(app, **overrides):
         "stats": {"total_spent": 0, "transaction_count": 0, "top_category": None},
         "transactions": [],
         "categories": [],
+        "date_from": None,
+        "date_to": None,
+        "error": None,
+        "quick_ranges": [],
     }
     with app.test_request_context():
         return render_template("profile.html", **(context | overrides))
