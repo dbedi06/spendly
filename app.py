@@ -1,6 +1,6 @@
 import os
 import sqlite3
-from datetime import datetime
+from datetime import date, datetime, timedelta
 
 from flask import Flask, flash, redirect, render_template, request, session, url_for
 
@@ -130,6 +130,65 @@ def build_user_card(user):
     }
 
 
+INVALID_DATE_ERROR = "Please enter valid dates."
+DATE_ORDER_ERROR = "The start date must be on or before the end date."
+
+
+def parse_date(value):
+    """Return value as a zero-padded YYYY-MM-DD string, or None if invalid."""
+    try:
+        return datetime.strptime(value, "%Y-%m-%d").date().isoformat()
+    except ValueError:
+        return None
+
+
+def read_date_range(args):
+    """Return (date_from, date_to, error) from the query string.
+
+    Blank dates count as not given. An invalid date comes back as None.
+    """
+    raw_from = args.get("from", "").strip()
+    raw_to = args.get("to", "").strip()
+    date_from = parse_date(raw_from)
+    date_to = parse_date(raw_to)
+
+    error = None
+    if (raw_from and not date_from) or (raw_to and not date_to):
+        error = INVALID_DATE_ERROR
+    elif date_from and date_to and date_from > date_to:
+        error = DATE_ORDER_ERROR
+    return date_from, date_to, error
+
+
+def build_quick_ranges(today):
+    """Return the label and inclusive ISO dates of each quick range."""
+    month_start = today.replace(day=1)
+    # 32 days after the 1st is always in the next month.
+    next_month_start = (month_start + timedelta(days=32)).replace(day=1)
+    last_month_end = month_start - timedelta(days=1)
+    ranges = [
+        ("This month", month_start, next_month_start - timedelta(days=1)),
+        ("Last month", last_month_end.replace(day=1), last_month_end),
+        (
+            "This year",
+            today.replace(month=1, day=1),
+            today.replace(month=12, day=31),
+        ),
+    ]
+    quick_ranges = [
+        {
+            "label": label,
+            "date_from": start.isoformat(),
+            "date_to": end.isoformat(),
+        }
+        for label, start, end in ranges
+    ]
+    quick_ranges.append(
+        {"label": "All time", "date_from": None, "date_to": None}
+    )
+    return quick_ranges
+
+
 @app.route("/profile")
 def profile():
     user_id = session.get("user_id")
@@ -142,9 +201,13 @@ def profile():
         session.clear()
         return redirect(url_for("login"))
 
-    stats = get_expense_stats(user_id)
-    transactions = get_recent_expenses(user_id)
-    categories = get_category_totals(user_id)
+    date_from, date_to, error = read_date_range(request.args)
+    # A bad range falls back to all-time data.
+    bounds = {} if error else {"date_from": date_from, "date_to": date_to}
+
+    stats = get_expense_stats(user_id, **bounds)
+    transactions = get_recent_expenses(user_id, **bounds)
+    categories = get_category_totals(user_id, **bounds)
 
     return render_template(
         "profile.html",
@@ -152,6 +215,10 @@ def profile():
         stats=stats,
         transactions=transactions,
         categories=categories,
+        date_from=date_from,
+        date_to=date_to,
+        error=error,
+        quick_ranges=build_quick_ranges(date.today()),
     )
 
 
